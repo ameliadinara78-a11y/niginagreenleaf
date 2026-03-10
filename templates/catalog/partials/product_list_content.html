@@ -1,0 +1,90 @@
+<div class="max-w-7xl mx-auto p-4 md:p-6 view-fade">
+    <!-- Search and Filter Bar -->
+    <div class="flex flex-col md:flex-row gap-4 mb-8">
+        <div class="relative flex-grow max-w-md">
+            <label class="absolute -top-2.5 left-3 bg-white px-1 text-[10px] text-gray-400 z-10">
+                Выберите группу товаров
+            </label>
+            <select name="category" 
+                    class="w-full border border-gray-200 rounded-md p-3 text-sm focus:outline-none focus:border-brand appearance-none bg-white font-medium text-gray-700"
+                    hx-get="{% url 'catalog:product_list' %}"
+                    hx-target="#main-content"
+                    hx-trigger="change"
+                    hx-push-url="true">
+                <option value="">Все продукты</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if current_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="flex flex-grow gap-2" hx-target="#main-content" hx-push-url="true">
+            <div class="relative flex-grow">
+                <input 
+                    type="text" 
+                    name="search"
+                    id="searchInput"
+                    placeholder="Найти"
+                    value="{{ request.GET.search|default:'' }}"
+                    class="w-full border border-gray-200 rounded-md p-3 text-sm focus:outline-none focus:border-brand transition-colors"
+                    hx-get="{% url 'catalog:product_list' %}"
+                    hx-trigger="keyup[key=='Enter']"
+                >
+            </div>
+            <button class="bg-brand text-white p-3 rounded-md hover:bg-brand-dark transition-colors"
+                    hx-get="{% url 'catalog:product_list' %}"
+                    hx-include="#searchInput">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for product in products %}
+            <div class="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow group">
+                <div class="relative aspect-square bg-gray-50 p-4 cursor-pointer" 
+                     hx-get="{% url 'catalog:product_detail' product.slug %}" 
+                     hx-target="#main-content" 
+                     hx-push-url="true">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-300">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="p-4 flex flex-col flex-grow">
+                    <h3 class="text-sm font-medium text-gray-800 line-clamp-2 mb-4 min-h-[40px] cursor-pointer hover:text-brand"
+                        hx-get="{% url 'catalog:product_detail' product.slug %}" 
+                        hx-target="#main-content" 
+                        hx-push-url="true">
+                        {{ product.name }}
+                    </h3>
+                    <div class="mt-auto">
+                        <div class="flex justify-between items-end mb-1">
+                            <span class="text-red-600 font-bold text-sm">{{ product.pv }}PV</span>
+                            <span class="text-gray-400 text-[10px]">#{{ product.id }}</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-brand font-bold text-lg">{{ product.price }} руб</span>
+                            {% if product.old_price %}
+                                <span class="text-gray-300 line-through text-xs">{{ product.old_price }} руб</span>
+                            {% endif %}
+                        </div>
+                        <button hx-post="{% url 'catalog:product_list' %}" 
+                                hx-vals='{"product_id": "{{ product.id }}", "action": "add"}'
+                                class="w-full bg-brand text-white py-2 rounded-md font-medium hover:bg-brand-dark transition-colors flex items-center justify-center gap-2 text-sm">
+                            В КОРЗИНУ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full py-20 text-center text-gray-400">
+                <p>Товары не найдены</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,7 @@
+Django>=5.0,<6.0
+psycopg2-binary
+python-decouple
+Pillow
+django-htmx
+django-environ
+whitenoise

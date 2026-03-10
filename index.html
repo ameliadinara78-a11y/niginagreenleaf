@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Leaf Store</title>
+  
+  <!-- Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Config & Custom CSS -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
+    
+    body {
+      @apply bg-white text-gray-900 antialiased;
+    }
+    
+    input, textarea {
+      @apply transition-all duration-200;
+    }
+    
+    [x-cloak] { display: none !important; }
+    
+    /* Simple view transitions */
+    .view-fade {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- Header -->
+  <header class="bg-[#4CAF50] text-white p-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+        <div class="w-4 h-4 bg-white rounded-sm rotate-45"></div>
+      </div>
+      <span class="font-bold text-lg">СЦ Стерлитамак</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <div class="text-right">
+        <div class="text-sm font-medium" id="headerPv">0.0 Pv</div>
+        <div class="text-sm font-medium" id="headerPrice">0 Р</div>
+      </div>
+      <button onclick="app.setView('cart')" class="relative p-2 hover:bg-white/10 rounded-full transition-colors">
+        <!-- ShoppingCart Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span id="cartCountBadge" class="hidden absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#4CAF50]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Areas -->
+  <main id="mainContainer">
+    
+    <!-- ==================== LOGO / STORE VIEW ==================== -->
+    <div id="view-store" class="view-fade">
+      <div class="max-w-7xl mx-auto p-4 md:p-6">
+        <!-- Search and Filter Bar -->
+        <div class="flex flex-col md:flex-row gap-4 mb-8">
+          <div class="relative flex-grow max-w-md">
+            <label class="absolute -top-2.5 left-3 bg-white px-1 text-[10px] text-gray-400 z-10">
+              Выберите группу товаров
+            </label>
+            <div class="w-full border border-gray-200 rounded-md p-3 flex justify-between items-center cursor-pointer hover:border-gray-300 transition-colors">
+              <span class="text-sm text-gray-700">Все продукты</span>
+              <!-- ChevronDown Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+          
+          <div class="flex flex-grow gap-2">
+            <div class="relative flex-grow">
+              <input 
+                type="text" 
+                id="searchInput"
+                placeholder="Найти"
+                class="w-full border border-gray-200 rounded-md p-3 text-sm focus:outline-none focus:border-[#4CAF50] transition-colors"
+                oninput="app.filterProducts()"
+              >
+            </div>
+            <button class="bg-[#4CAF50] text-white p-3 rounded-md hover:bg-[#43A047] transition-colors">
+              <!-- Search Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Products injected here by JS -->
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== CART VIEW ==================== -->
+    <div id="view-cart" class="hidden view-fade">
+      <div class="max-w-7xl mx-auto p-6">
+        <h1 class="text-2xl font-medium mb-8">Корзина</h1>
+        
+        <div id="emptyCartMessage" class="flex flex-col items-center justify-center py-20 text-gray-400">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-4 opacity-20"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <p>Ваша корзина пуста</p>
+        </div>
+        
+        <div id="cartItemsList" class="space-y-4 mb-8 hidden">
+          <!-- Cart items injected here by JS -->
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6 mt-12 border-t pt-8">
+          <button onclick="app.setView('store')" class="bg-[#2196F3] text-white px-6 py-2 rounded-md font-medium hover:bg-[#1E88E5] transition-colors text-sm uppercase">
+            В МАГАЗИН
+          </button>
+          
+          <div class="text-center">
+            <span class="text-xl font-bold text-[#4CAF50]" id="cartTotalText">
+              Сумма заказа: 0.0 pv / 0 руб
+            </span>
+          </div>
+          
+          <button 
+            id="btnGoCheckout"
+            disabled
+            onclick="app.setView('checkout')"
+            class="px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-gray-200 text-gray-400 cursor-not-allowed">
+            ЗАКАЗАТЬ
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== CHECKOUT VIEW ==================== -->
+    <div id="view-checkout" class="hidden view-fade">
+      <div class="max-w-7xl mx-auto p-6">
+        <h1 class="text-2xl font-medium mb-8">Оформление заказа</h1>
+        
+        <form id="checkoutForm" onsubmit="event.preventDefault(); app.completeOrder();">
+          
+          <!-- Name Inputs -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="relative">
+              <input type="text" id="chk_firstName" placeholder="Имя партнера" class="w-full border border-gray-200 rounded-md p-4 text-sm focus:outline-none focus:border-[#4CAF50]" oninput="app.validateForm()">
+            </div>
+            <div class="relative">
+              <input type="text" id="chk_lastName" placeholder="Фамилия партнера" class="w-full border border-gray-200 rounded-md p-4 text-sm focus:outline-none focus:border-[#4CAF50]" oninput="app.validateForm()">
+            </div>
+          </div>
+
+          <!-- Phone & RU -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="relative">
+              <input type="text" id="chk_phone" placeholder="Номер телефона" class="w-full border border-gray-200 rounded-md p-4 text-sm focus:outline-none focus:border-[#4CAF50]" oninput="app.validateForm()">
+            </div>
+            <div class="relative">
+              <label class="absolute -top-2.5 left-3 bg-white px-1 text-[10px] text-gray-400 z-10">РУ</label>
+              <div class="w-full border border-gray-200 rounded-md p-4 flex justify-between items-center cursor-pointer">
+                <span class="text-sm">RU</span>
+                <!-- ChevronDown Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+            <div class="relative">
+              <input type="text" id="chk_ruNumber" placeholder="Номер РУ" class="w-full border border-gray-200 rounded-md p-4 text-sm focus:outline-none focus:border-[#4CAF50]">
+            </div>
+          </div>
+
+          <!-- Delivery Options -->
+          <div class="flex flex-wrap gap-8 mb-12">
+            <label class="flex items-center gap-3 cursor-pointer group" onclick="app.setDelivery('pickup')">
+              <div id="del_pickup_circle" class="w-5 h-5 rounded-full border-2 border-black flex items-center justify-center transition-colors">
+                <div class="w-2.5 h-2.5 bg-black rounded-full"></div>
+              </div>
+              <span class="text-sm">Самовывоз</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group" onclick="app.setDelivery('sdek')">
+              <div id="del_sdek_circle" class="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors"></div>
+              <span class="text-sm">СДЭК</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group" onclick="app.setDelivery('yandex')">
+              <div id="del_yandex_circle" class="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors"></div>
+              <span class="text-sm">Яндекс</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer group" onclick="app.setDelivery('5post')">
+              <div id="del_5post_circle" class="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors"></div>
+              <span class="text-sm">5post (Пятерочка)</span>
+            </label>
+          </div>
+
+          <!-- Comment -->
+          <div class="mb-12">
+            <textarea id="chk_comment" placeholder="Комментарий" rows="6" class="w-full border border-gray-200 rounded-md p-4 text-sm focus:outline-none focus:border-[#4CAF50] resize-none"></textarea>
+          </div>
+
+          <!-- Checkboxes -->
+          <div class="space-y-6 mb-12">
+            <!-- Consent -->
+            <label class="flex items-start gap-4 cursor-pointer group" onclick="app.toggleConsent(event)">
+              <div id="chk_consent_box" class="mt-0.5 w-5 h-5 rounded border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors">
+                <svg id="chk_consent_icon" class="hidden text-white" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <div class="text-sm leading-tight">
+                <p class="font-medium mb-1">Согласие на обработку персональных данных</p>
+                <p class="text-gray-500 text-xs">Настоящим подтверждаю, что я ознакомлен и согласен с условиями <a href="#" class="text-indigo-600 underline">оферты и политики конфиденциальности</a></p>
+              </div>
+            </label>
+
+            <!-- Confirm -->
+            <label class="flex items-start gap-4 cursor-pointer group" onclick="app.toggleConfirm(event)">
+              <div id="chk_confirm_box" class="mt-0.5 w-5 h-5 rounded border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors">
+                <svg id="chk_confirm_icon" class="hidden text-white" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <p class="text-sm mt-0.5">Подтверждаю корректность введенных данных</p>
+            </label>
+          </div>
+
+          <!-- Checkout Footer -->
+          <div class="flex flex-col md:flex-row justify-between items-center gap-6 mt-12 border-t pt-8">
+            <button type="button" onclick="app.setView('store')" class="bg-[#2196F3] text-white px-6 py-2 rounded-md font-medium hover:bg-[#1E88E5] transition-colors text-sm uppercase">
+              В МАГАЗИН
+            </button>
+            
+            <div class="text-center">
+              <span class="text-xl font-bold text-[#4CAF50]" id="checkoutTotalText">
+                Сумма заказа: 0.0 pv / 0 руб
+              </span>
+            </div>
+            
+            <button 
+              type="submit"
+              id="btnOrder"
+              disabled
+              class="px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-gray-200 text-gray-400 cursor-not-allowed bg-[#4CAF50]/40 text-white cursor-not-allowed">
+              ЗАКАЗАТЬ
+            </button>
+          </div>
+
+        </form>
+        
+        <div class="mt-20 text-right text-gray-300 text-xs">
+          <p>Активация Windows</p>
+          <p>Чтобы активировать Windows, перейдите в раздел "Параметры".</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // System Data & Logic
+    const PRODUCTS = [
+      { id: '1', title: 'Согревающая маска для глаз (для подростков)', pv: 0.2, price: 483, oldPrice: 966, image: 'https://picsum.photos/seed/eye-mask/300/300', category: 'Все продукты', code: 'JDA091' },
+      { id: '2', title: 'Осветляющая увлажняющая вода', pv: 6, price: 1816, oldPrice: 3632, image: 'https://picsum.photos/seed/water/300/300', category: 'Все продукты', code: 'SBJ067' },
+      { id: '3', title: 'Зубная щетка с мягкой щетиной для защиты десен', pv: 1, price: 266, oldPrice: 532, image: 'https://picsum.photos/seed/toothbrush/300/300', category: 'Все продукты', code: 'CCC038' },
+      { id: '4', title: 'Прозрачное и осветляющее тональное молочко для тела, 200 г', pv: 2, price: 618, oldPrice: 1236, image: 'https://picsum.photos/seed/body-milk/300/300', category: 'Все продукты', code: 'KLA026/A' },
+      { id: '5', title: 'Детская зубная щетка с густой тонкой нежной щетиной', pv: 1.5, price: 324, oldPrice: 648, image: 'https://picsum.photos/seed/kids-brush/300/300', category: 'Все продукты', code: 'LGE007' },
+      { id: '6', title: 'Увлажняющая эмульсия SEALUXE, 75 мл', pv: 1, price: 421, oldPrice: 842, image: 'https://picsum.photos/seed/emulsion/300/300', category: 'Все продукты', code: 'SBD038' },
+      { id: '7', title: 'Успокаивающий лосьон с семенами коикса SEALUXE, 500 мл', pv: 1.5, price: 471, oldPrice: 942, image: 'https://picsum.photos/seed/lotion/300/300', category: 'Все продукты', code: 'SBE018' },
+      { id: '8', title: 'Фильтр для мойки', pv: 0.1, price: 229, oldPrice: 458, image: 'https://picsum.photos/seed/filter/300/300', category: 'Все продукты', code: 'KAC916' }
+    ];
+
+    const app = {
+      view: 'store', // 'store', 'cart', 'checkout'
+      cart: [],
+      delivery: 'pickup',
+      consent: false,
+      confirm: false,
+
+      init() {
+        this.renderStore(PRODUCTS);
+        this.updateCartUI();
+        this.validateForm();
+      },
+
+      setView(v) {
+        document.getElementById(`view-${this.view}`).classList.add('hidden');
+        this.view = v;
+        document.getElementById(`view-${this.view}`).classList.remove('hidden');
+        window.scrollTo(0,0);
+        
+        if (v === 'cart') {
+          this.renderCart();
+        } else if (v === 'checkout') {
+          this.validateForm();
+        }
+      },
+
+      filterProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = PRODUCTS.filter(p => p.title.toLowerCase().includes(query));
+        this.renderStore(filtered);
+      },
+
+      renderStore(productsToRender) {
+        const grid = document.getElementById('productGrid');
+        grid.innerHTML = productsToRender.map(product => `
+          <div class="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+            <div class="relative aspect-square bg-gray-50 p-4">
+              <img src="${product.image}" alt="${product.title}" class="w-full h-full object-contain mix-blend-multiply" referrerpolicy="no-referrer" />
+            </div>
+            <div class="p-4 flex flex-col flex-grow">
+              <h3 class="text-sm font-medium text-gray-800 line-clamp-2 mb-4 min-h-[40px]">${product.title}</h3>
+              <div class="mt-auto">
+                <div class="flex justify-between items-end mb-1">
+                  <span class="text-red-600 font-bold text-sm">${product.pv}PV</span>
+                  <span class="text-gray-400 text-xs">${product.code}</span>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-[#4CAF50] font-bold text-lg">${product.price} руб</span>
+                  <span class="text-gray-300 line-through text-xs">${product.oldPrice} руб</span>
+                </div>
+                <button onclick="app.addToCart('${product.id}')" class="w-full bg-[#4CAF50] text-white py-2 rounded-md font-medium hover:bg-[#43A047] transition-colors flex items-center justify-center gap-2">
+                  В КОРЗИНУ
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      addToCart(productId) {
+        const product = PRODUCTS.find(p => p.id === productId);
+        if (!product) return;
+        
+        const existing = this.cart.find(c => c.id === productId);
+        if (existing) {
+          existing.quantity++;
+        } else {
+          this.cart.push({ ...product, quantity: 1 });
+        }
+        
+        this.updateCartUI();
+      },
+
+      updateCartUI() {
+        const totalPv = this.cart.reduce((sum, item) => sum + item.pv * item.quantity, 0);
+        const totalPrice = this.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const count = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+
+        // Header Update
+        document.getElementById('headerPv').innerText = \`\${totalPv.toFixed(1)} Pv\`;
+        document.getElementById('headerPrice').innerText = \`\${totalPrice} Р\`;
+        
+        const badge = document.getElementById('cartCountBadge');
+        if (count > 0) {
+          badge.innerText = count;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        // Shared Totals Update
+        const totalText = \`Сумма заказа: \${totalPv.toFixed(1)} pv / \${totalPrice} руб\`;
+        document.getElementById('cartTotalText').innerText = totalText;
+        document.getElementById('checkoutTotalText').innerText = totalText;
+
+        // Button States
+        const btnGoCheckout = document.getElementById('btnGoCheckout');
+        if (this.cart.length > 0) {
+          btnGoCheckout.disabled = false;
+          btnGoCheckout.className = "px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-[#4CAF50] text-white hover:bg-[#43A047]";
+        } else {
+          btnGoCheckout.disabled = true;
+          btnGoCheckout.className = "px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-gray-200 text-gray-400 cursor-not-allowed";
+        }
+      },
+
+      renderCart() {
+        const emptyMsg = document.getElementById('emptyCartMessage');
+        const list = document.getElementById('cartItemsList');
+
+        if (this.cart.length === 0) {
+          emptyMsg.classList.remove('hidden');
+          list.classList.add('hidden');
+        } else {
+          emptyMsg.classList.add('hidden');
+          list.classList.remove('hidden');
+          list.innerHTML = this.cart.map(item => `
+            <div class="flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-lg shadow-sm">
+              <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-contain" referrerpolicy="no-referrer" />
+              <div class="flex-grow">
+                <h4 class="text-sm font-medium">${item.title}</h4>
+                <div class="text-xs text-gray-400">${item.code}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-[#4CAF50]">${item.price} Р</div>
+                <div class="text-xs text-red-600">${item.pv} PV</div>
+                <div class="text-xs text-gray-400">Кол-во: ${item.quantity}</div>
+              </div>
+            </div>
+          `).join('');
+        }
+        
+        this.updateCartUI(); // insure totals update
+      },
+
+      // --- Form Logic ---
+
+      setDelivery(type) {
+        this.delivery = type;
+        const opts = ['pickup', 'sdek', 'yandex', '5post'];
+        opts.forEach(o => {
+          const circle = document.getElementById(\`del_\${o}_circle\`);
+          if (o === type) {
+            circle.className = "w-5 h-5 rounded-full border-2 border-black flex items-center justify-center transition-colors";
+            circle.innerHTML = '<div class="w-2.5 h-2.5 bg-black rounded-full"></div>';
+          } else {
+            circle.className = "w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors";
+            circle.innerHTML = '';
+          }
+        });
+      },
+
+      toggleConsent(e) {
+        // Prevent clicking child elements triggering multiple times
+        if(e.target.tagName === 'A') return;
+        
+        this.consent = !this.consent;
+        const box = document.getElementById('chk_consent_box');
+        const icon = document.getElementById('chk_consent_icon');
+        if (this.consent) {
+          box.className = "mt-0.5 w-5 h-5 rounded border-2 border-black bg-black flex items-center justify-center transition-colors";
+          icon.classList.remove('hidden');
+        } else {
+          box.className = "mt-0.5 w-5 h-5 rounded border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors";
+          icon.classList.add('hidden');
+        }
+        this.validateForm();
+      },
+
+      toggleConfirm(e) {
+        this.confirm = !this.confirm;
+        const box = document.getElementById('chk_confirm_box');
+        const icon = document.getElementById('chk_confirm_icon');
+        if (this.confirm) {
+          box.className = "mt-0.5 w-5 h-5 rounded border-2 border-black bg-black flex items-center justify-center transition-colors";
+          icon.classList.remove('hidden');
+        } else {
+          box.className = "mt-0.5 w-5 h-5 rounded border-2 border-gray-300 group-hover:border-gray-400 flex items-center justify-center transition-colors";
+          icon.classList.add('hidden');
+        }
+        this.validateForm();
+      },
+
+      validateForm() {
+        const fn = document.getElementById('chk_firstName').value.trim();
+        const ln = document.getElementById('chk_lastName').value.trim();
+        const ph = document.getElementById('chk_phone').value.trim();
+        
+        const isValid = fn && ln && ph && this.consent;
+        const btn = document.getElementById('btnOrder');
+        
+        if (isValid) {
+          btn.disabled = false;
+          btn.className = "px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-[#4CAF50] text-white hover:bg-[#43A047]";
+        } else {
+          btn.disabled = true;
+          btn.className = "px-8 py-2 rounded-md font-medium transition-colors text-sm uppercase bg-[#4CAF50]/40 text-white cursor-not-allowed";
+        }
+      },
+
+      completeOrder() {
+        alert('Заказ успешно оформлен!');
+        this.cart = [];
+        this.updateCartUI();
+        
+        // Reset form data and UI
+        document.getElementById('checkoutForm').reset();
+        if(this.consent) this.toggleConsent({target: {tagName: 'DIV'}});
+        if(this.confirm) this.toggleConfirm({target: {tagName: 'DIV'}});
+        this.setDelivery('pickup');
+        
+        this.setView('store');
+      }
+    };
+
+    // Initialize application
+    app.init();
+  </script>
+
+</body>
+</html>
