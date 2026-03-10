@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django_htmx',
     # Local apps
     'apps.catalog.apps.CatalogConfig',
+    'apps.cart.apps.CartConfig',
 ]
 
 MIDDLEWARE = [
@@ -139,3 +140,6 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Cart settings
+CART_SESSION_ID = 'cart'

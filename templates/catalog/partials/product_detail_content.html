@@ -46,13 +46,14 @@
                 <div class="mt-auto flex flex-col sm:flex-row gap-4">
                     <div class="flex items-center border border-gray-200 rounded-md overflow-hidden h-12">
                         <button class="px-4 h-full hover:bg-gray-100 transition-colors" @click="$refs.qty.value = Math.max(1, parseInt($refs.qty.value) - 1)">-</button>
-                        <input type="number" value="1" min="1" x-ref="qty" class="w-12 h-full text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                        <input type="number" name="quantity" value="1" min="1" x-ref="qty" id="productQty" class="w-12 h-full text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                         <button class="px-4 h-full hover:bg-gray-100 transition-colors" @click="$refs.qty.value = parseInt($refs.qty.value) + 1">+</button>
                     </div>
                     <button class="flex-grow bg-brand text-white px-8 py-3 rounded-md font-bold hover:bg-brand-dark transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/20"
-                            hx-post="{% url 'catalog:product_list' %}"
-                            hx-vals='{"product_id": "{{ product.id }}", "action": "add"}'
-                            hx-include="[x-ref='qty']">
+                            hx-post="{% url 'cart:cart_add' product.id %}"
+                            hx-target="#cart-content"
+                            hx-on:htmx:after-request="$dispatch('open-cart')"
+                            hx-include="#productQty">
                         В КОРЗИНУ
                     </button>
                 </div>
