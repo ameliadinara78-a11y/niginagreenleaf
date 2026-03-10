@@ -1,0 +1,183 @@
+{% extends is_htmx|yesno:"orders/base_partial.html,base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-4 md:p-10 mb-20 view-fade">
+    <h1 class="text-3xl font-bold mb-10 text-gray-900">Оформление заказа</h1>
+
+    <form method="post" 
+          action="{% url 'orders:order_create' %}"
+          hx-post="{% url 'orders:order_create' %}"
+          hx-target="#main-content"
+          hx-push-url="true"
+          x-data="{ deliveryMethod: 'pickup', totalPv: {{ cart.get_total_pv|default:'0' }}, totalPrice: {{ cart.get_total_price|default:'0' }} }"
+          class="space-y-8">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <!-- Left Info -->
+            <div class="space-y-6">
+                <!-- Name -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="relative group">
+                        <label class="block text-xs font-medium text-red-500 mb-1">Имя партнера</label>
+                        <input type="text" name="first_name" required 
+                               class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 placeholder-red-200"
+                               placeholder="Имя партнера">
+                        <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                    </div>
+                    <div class="relative group">
+                        <label class="block text-xs font-medium text-red-500 mb-1">Фамилия партнера</label>
+                        <input type="text" name="last_name" required 
+                               class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 placeholder-red-200"
+                               placeholder="Фамилия партнера">
+                        <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="space-y-6">
+                   <div class="relative group">
+                        <label class="block text-xs font-medium text-red-500 mb-1">Номер телефона</label>
+                        <input type="tel" name="phone" required 
+                               class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 placeholder-red-200"
+                               placeholder="Номер телефона">
+                        <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                    </div>
+
+                    <div class="grid grid-cols-[80px_1fr] gap-4">
+                        <div class="relative group">
+                            <label class="block text-xs font-medium text-red-500 mb-1">RU</label>
+                             <select name="ru_prefix" class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 appearance-none">
+                                <option value="RU">RU</option>
+                                <option value="BY">BY</option>
+                                <option value="KZ">KZ</option>
+                                <option value="TG">TG</option>
+                                <option value="UZ">UZ</option>
+                                <option value="KG">KG</option>
+                            </select>
+                        </div>
+                        <div class="relative group">
+                             <label class="block text-xs font-medium text-red-500 mb-1">Номер РУ</label>
+                             <input type="text" name="ru_number" required 
+                                   class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 placeholder-red-200"
+                                   placeholder="Номер РУ">
+                             <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                        </div>
+                    </div>
+
+                    <div class="relative group">
+                        <label class="block text-xs font-medium text-red-500 mb-1">Email</label>
+                        <input type="email" name="email" required 
+                               class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800 placeholder-red-200"
+                               placeholder="Email">
+                        <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                    </div>
+                </div>
+
+                <!-- Delivery Options -->
+                <div class="space-y-4 pt-4">
+                    <div class="flex flex-wrap gap-8 items-center">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="delivery_method" value="pickup" x-model="deliveryMethod" checked class="w-5 h-5 text-brand focus:ring-brand">
+                            <span class="text-sm font-medium text-gray-700">Самовывоз</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="delivery_method" value="cdek" x-model="deliveryMethod" class="w-5 h-5 text-brand focus:ring-brand">
+                            <span class="text-sm font-medium text-gray-700">СДЭК</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="delivery_method" value="yandex" x-model="deliveryMethod" class="w-5 h-5 text-brand focus:ring-brand">
+                            <span class="text-sm font-medium text-gray-700">Яндекс</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="delivery_method" value="5post" x-model="deliveryMethod" class="w-5 h-5 text-brand focus:ring-brand">
+                            <span class="text-sm font-medium text-gray-700">5post (Пятерочка)</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-red-500 italic mt-2">Все расходы, связанные с услугами ТК (доставка, страхование и пр.), оплачиваются получателем при получении заказа.</p>
+                </div>
+            </div>
+
+            <!-- Right Info -->
+            <div class="space-y-10" x-show="deliveryMethod !== 'pickup'" x-cloak x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-x-10" x-transition:enter-end="opacity-100 translate-x-0">
+                <div class="relative group">
+                    <label class="block text-xs font-medium text-red-500 mb-1 uppercase">Регион/Район населенного пункта для села/деревни</label>
+                    <input type="text" name="region_city" :required="deliveryMethod !== 'pickup'"
+                           class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800"
+                           placeholder="Регион/Район">
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-medium text-red-500 mb-1 uppercase">Город ПВЗ/Траспортной компании</label>
+                    <input type="text" name="pvz_city" :required="deliveryMethod !== 'pickup'"
+                           class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800"
+                           placeholder="Город">
+                    <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-medium text-red-500 mb-1 uppercase">Улица ПВЗ/Траспортной компании</label>
+                    <input type="text" name="pvz_street" :required="deliveryMethod !== 'pickup'"
+                           class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800"
+                           placeholder="Улица">
+                    <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                </div>
+                <div class="relative group">
+                    <label class="block text-xs font-medium text-red-500 mb-1 uppercase">Дом ПВЗ/Траспортной компании</label>
+                    <input type="text" name="pvz_house" :required="deliveryMethod !== 'pickup'"
+                           class="w-full border-b border-red-200 p-2 focus:outline-none focus:border-red-500 bg-transparent text-gray-800"
+                           placeholder="Дом">
+                    <p class="text-[10px] text-red-400 mt-1">Обязательно к заполнению</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comment -->
+        <div class="relative group pt-4">
+            <label class="block text-xs font-medium text-gray-400 mb-1">Комментарий</label>
+            <textarea name="comment" rows="4" 
+                      class="w-full border border-gray-200 rounded-md p-4 focus:outline-none focus:border-brand bg-white text-gray-800"
+                      placeholder="Комментарий"></textarea>
+        </div>
+
+        <!-- Agrements -->
+        <div class="space-y-4 pt-10">
+            <label class="flex items-start gap-4 cursor-pointer group">
+                <input type="checkbox" name="agreement_personal_data" required class="mt-1 w-5 h-5 border-gray-300 rounded text-brand focus:ring-brand">
+                <div class="text-sm text-gray-600 leading-tight">
+                    <span class="block font-medium">Согласие на обработку персональных данных</span>
+                    <span class="text-xs">Настоящим подтверждаю, что я ознакомлен и согласен с условиями <a href="#" class="text-brand hover:underline">оферты и политики конфиденциальности</a></span>
+                </div>
+            </label>
+            <label class="flex items-start gap-4 cursor-pointer group mt-4">
+                <input type="checkbox" name="agreement_data_correct" required class="mt-1 w-5 h-5 border-gray-300 rounded text-brand focus:ring-brand">
+                <div class="text-sm text-gray-600 font-medium">Подтверждаю корректность введенных данных</div>
+            </label>
+        </div>
+
+        <!-- Summary & Fixed Buttons -->
+        <div class="pt-20 flex flex-col items-center">
+            <p x-show="deliveryMethod !== 'pickup'" class="text-sm font-bold text-red-600 mb-2">Отправка транспортной компанией от 3000р</p>
+            
+            <div class="text-3xl font-bold flex flex-wrap justify-center gap-x-4 mb-10 text-brand">
+                <span>Сумма заказа:</span>
+                <span x-text="totalPv + ' pv / ' + totalPrice + ' руб'">0 pv / 0 руб</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-6 w-full max-w-2xl justify-between items-center">
+                <a href="{% url 'catalog:product_list' %}" 
+                   hx-get="{% url 'catalog:product_list' %}"
+                   hx-target="#main-content"
+                   hx-push-url="true"
+                   class="px-8 py-3 bg-[#42A5F5] text-white rounded text-sm font-bold hover:bg-[#1E88E5] transition-all uppercase w-full sm:w-auto text-center">
+                    В МАГАЗИН
+                </a>
+                
+                <button type="submit" 
+                        :disabled="deliveryMethod !== 'pickup' && totalPrice < 3000"
+                        class="px-16 py-3 bg-[#A5D6A7] text-white rounded text-sm font-bold hover:bg-[#81C784] transition-all uppercase w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
+                    ЗАКАЗАТЬ
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

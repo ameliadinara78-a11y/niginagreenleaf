@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Local apps
     'apps.catalog.apps.CatalogConfig',
     'apps.cart.apps.CartConfig',
+    'apps.orders.apps.OrdersConfig',
 ]
 
 MIDDLEWARE = [
