@@ -4,7 +4,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from .models import Product, Category
 from django.db.models.functions import Lower
+from django.core.cache import cache
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_headers, vary_on_cookie
 
+@method_decorator(cache_page(60 * 15), name='dispatch')
+@method_decorator(vary_on_cookie, name='dispatch')
+@method_decorator(vary_on_headers('HX-Request'), name='dispatch')
 class ProductListView(ListView):
     model = Product
     template_name = 'catalog/product_list.html'
@@ -56,10 +63,20 @@ class ProductListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['categories'] = Category.objects.all()
+        
+        # Cache categories list for 1 hour
+        categories = cache.get('catalog_categories')
+        if categories is None:
+            categories = list(Category.objects.filter(is_active=True))
+            cache.set('catalog_categories', categories, 60 * 60)
+            
+        context['categories'] = categories
         context['current_category'] = self.request.GET.get('category')
         return context
 
+@method_decorator(cache_page(60 * 15), name='dispatch')
+@method_decorator(vary_on_cookie, name='dispatch')
+@method_decorator(vary_on_headers('HX-Request'), name='dispatch')
 class ProductDetailView(DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'
