@@ -25,7 +25,7 @@
                 <div class="mb-6">
                     <span class="inline-block px-3 py-1 bg-brand/10 text-brand text-xs font-bold rounded-full mb-4">{{ product.category.name }}</span>
                     <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ product.name }}</h1>
-                    <p class="text-gray-400 text-sm">Артикул: #{{ product.id }}</p>
+                    <p class="text-gray-400 text-sm">Артикул: {% if product.sku %}{{ product.sku }}{% else %}#{{ product.id }}{% endif %}</p>
                 </div>
 
                 <div class="mb-8">
@@ -38,11 +38,14 @@
                     <div class="text-xl font-bold text-red-600">{{ product.pv }} PV</div>
                 </div>
 
+                {% if product.description %}
                 <div class="mb-8 space-y-4">
                     <h4 class="font-bold text-gray-900">Описание</h4>
                     <p class="text-gray-600 leading-relaxed">{{ product.description }}</p>
                 </div>
+                {% endif %}
 
+                {% if product.stock > 0 %}
                 <div class="mt-auto flex flex-col sm:flex-row gap-4">
                     <div class="flex items-center border border-gray-200 rounded-md overflow-hidden h-12">
                         <button class="px-4 h-full hover:bg-gray-100 transition-colors" @click="$refs.qty.value = Math.max(1, parseInt($refs.qty.value) - 1)">-</button>
@@ -57,6 +60,18 @@
                         В КОРЗИНУ
                     </button>
                 </div>
+                {% else %}
+                <div class="mt-auto">
+                    <div class="w-full bg-red-50 text-red-600 py-4 rounded-lg font-bold text-center uppercase tracking-wider border border-red-100 italic">
+                        Товара нет в наличии
+                    </div>
+                    <button class="mt-4 w-full border border-gray-200 text-gray-400 py-3 rounded-md font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 text-sm"
+                            hx-get="{% url 'catalog:product_list' %}"
+                            hx-target="#main-content">
+                        ВЕРНУТЬСЯ В МАГАЗИН
+                    </button>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>

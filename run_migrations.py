@@ -18,4 +18,5 @@ if os.path.exists("migration_log.txt"):
 
 python_exe = os.path.join("venv", "Scripts", "python.exe")
 run_cmd(f"{python_exe} manage.py makemigrations catalog")
+run_cmd(f"{python_exe} manage.py makemigrations orders")
 run_cmd(f"{python_exe} manage.py migrate")

@@ -34,6 +34,11 @@ def order_create(request):
                 )
             cart.clear()
             
+            # Send confirmation email
+            from .emails import send_order_confirmation_email, send_admin_order_notification
+            send_order_confirmation_email(order)
+            send_admin_order_notification(order)
+            
             context = {'order': order, 'is_htmx': getattr(request, 'htmx', False)}
             if context['is_htmx']:
                 return render(request, 'orders/order_success.html', context)

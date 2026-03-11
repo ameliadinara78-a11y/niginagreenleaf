@@ -65,7 +65,7 @@
                     <div class="mt-auto">
                         <div class="flex justify-between items-end mb-1">
                             <span class="text-red-600 font-bold text-sm">{{ product.pv }}PV</span>
-                            <span class="text-gray-400 text-[10px]">#{{ product.id }}</span>
+                            <span class="text-gray-400 text-[10px]">{% if product.sku %}{{ product.sku }}{% else %}#{{ product.id }}{% endif %}</span>
                         </div>
                         <div class="flex justify-between items-center mb-4">
                             <span class="text-brand font-bold text-lg">{{ product.price }} руб</span>
@@ -73,6 +73,7 @@
                                 <span class="text-gray-300 line-through text-xs">{{ product.old_price }} руб</span>
                             {% endif %}
                         </div>
+                        {% if product.stock > 0 %}
                         <button hx-post="{% url 'cart:cart_add' product.id %}" 
                                 hx-target="#cart-content"
                                 hx-on:htmx:after-request="$dispatch('open-cart')"
@@ -80,6 +81,11 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
                             В КОРЗИНУ
                         </button>
+                        {% else %}
+                        <div class="w-full bg-gray-100 text-gray-400 py-2 rounded-md font-bold text-center text-xs uppercase cursor-not-allowed">
+                            Нет в наличии
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>

@@ -152,3 +152,6 @@ DEBUG=False в продакшне, ограничение ALLOWED_HOSTS
 
 11. Зависимости (requirements.txt)
 ПакетНазначениеDjango 5.xWeb-фреймворкpsycopg2-binaryДрайвер PostgreSQLgunicornWSGI-серверPillowОбработка изображенийdjango-environПеременные окруженияwhitenoiseСтатика в разработкеdjango-htmxХелперы для HTMX в Django
+
+
+
