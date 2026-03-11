@@ -55,7 +55,7 @@
                     <button class="flex-grow bg-brand text-white px-8 py-3 rounded-md font-bold hover:bg-brand-dark transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand/20"
                             hx-post="{% url 'cart:cart_add' product.id %}"
                             hx-target="#cart-content"
-                            hx-on:htmx:after-request="$dispatch('open-cart')"
+                            hx-on:htmx:after-request="window.dispatchEvent(new CustomEvent('open-cart'))"
                             hx-include="#productQty">
                         В КОРЗИНУ
                     </button>
