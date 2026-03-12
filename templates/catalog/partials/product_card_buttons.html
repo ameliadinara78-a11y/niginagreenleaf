@@ -1,0 +1,41 @@
+{% load cart_tags %}
+{% with item=cart.cart|get_item:product.id %}
+<div id="product-actions-{{ product.id }}" class="mt-auto">
+    {% if item and item.quantity > 0 %}
+        <div class="flex items-center justify-between gap-2 h-[34px] sm:h-[40px]">
+            <button hx-post="{% url 'cart:cart_add' product.id %}"
+                    hx-vals='{"quantity": -1, "partial_product_id": "{{ product.id }}"}'
+                    hx-target="#product-actions-{{ product.id }}"
+                    hx-swap="outerHTML"
+                    class="flex-1 bg-brand text-white h-full rounded-md flex items-center justify-center hover:bg-brand-dark transition-colors">
+                <span class="text-xl font-bold">-</span>
+            </button>
+            <div class="flex-[0.5] flex items-center justify-center font-bold text-gray-700 text-sm sm:text-base">
+                {{ item.quantity }}
+            </div>
+            <button hx-post="{% url 'cart:cart_add' product.id %}"
+                    hx-vals='{"quantity": 1, "partial_product_id": "{{ product.id }}"}'
+                    hx-target="#product-actions-{{ product.id }}"
+                    hx-swap="outerHTML"
+                    class="flex-1 bg-brand text-white h-full rounded-md flex items-center justify-center hover:bg-brand-dark transition-colors">
+                <span class="text-xl font-bold">+</span>
+            </button>
+        </div>
+    {% else %}
+        {% if product.stock > 0 %}
+            <button hx-post="{% url 'cart:cart_add' product.id %}" 
+                    hx-vals='{"partial_product_id": "{{ product.id }}"}'
+                    hx-target="#product-actions-{{ product.id }}"
+                    hx-swap="outerHTML"
+                    class="w-full bg-brand text-white py-1.5 sm:py-2 rounded-md font-medium hover:bg-brand-dark transition-colors flex items-center justify-center gap-2 text-xs sm:text-sm h-[34px] sm:h-[40px]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden sm:block"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                В КОРЗИНУ
+            </button>
+        {% else %}
+            <div class="w-full bg-gray-100 text-gray-400 py-1.5 sm:py-2 rounded-md font-bold text-center text-[10px] sm:text-xs uppercase cursor-not-allowed h-[34px] sm:h-[40px] flex items-center justify-center">
+                Нет
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endwith %}

@@ -30,6 +30,18 @@ def cart_add(request, product_id):
     messages.success(request, f'Добавлено в корзину: {product.name}')
     
     if is_htmx(request):
+        partial_product_id = request.POST.get('partial_product_id')
+        if partial_product_id:
+            try:
+                partial_product = Product.objects.get(id=partial_product_id)
+                context = {'product': partial_product, 'cart': cart, 'is_htmx': True}
+                # Render buttons and also trigger OOB update for cart content
+                response_html = render(request, 'catalog/partials/product_card_buttons.html', context).content.decode('utf-8')
+                cart_html = render(request, 'cart/partials/cart_content_oob.html', context).content.decode('utf-8')
+                return HttpResponse(response_html + cart_html)
+            except Product.DoesNotExist:
+                pass
+
         context = {'cart': cart, 'is_htmx': True}
         return render(request, 'cart/partials/cart_content.html', context)
     
@@ -43,6 +55,18 @@ def cart_remove(request, product_id):
     messages.success(request, f'Удалено из корзины: {product.name}')
     
     if is_htmx(request):
+        partial_product_id = request.POST.get('partial_product_id')
+        if partial_product_id:
+            try:
+                partial_product = Product.objects.get(id=partial_product_id)
+                context = {'product': partial_product, 'cart': cart, 'is_htmx': True}
+                # Render buttons and also trigger OOB update for cart content
+                response_html = render(request, 'catalog/partials/product_card_buttons.html', context).content.decode('utf-8')
+                cart_html = render(request, 'cart/partials/cart_content_oob.html', context).content.decode('utf-8')
+                return HttpResponse(response_html + cart_html)
+            except Product.DoesNotExist:
+                pass
+
         context = {'cart': cart, 'is_htmx': True}
         return render(request, 'cart/partials/cart_content.html', context)
     

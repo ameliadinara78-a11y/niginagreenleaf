@@ -65,22 +65,22 @@
         <span class="text-brand">{{ cart.get_total_price }} Р / {{ cart.get_total_pv }} PV</span>
     </div>
     
-    <div class="grid grid-cols-2 gap-4 mt-2">
-        <button @click="cartOpen = false" class="py-3 px-4 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors uppercase">
-            ПРОДОЛЖИТЬ
-        </button>
+    <div class="flex flex-col gap-3 mt-2">
         {% if cart|length > 0 %}
         <button hx-get="{% url 'orders:order_create' %}"
                 hx-target="#main-content"
                 hx-push-url="true"
                 @click="cartOpen = false"
-                class="py-3 px-4 bg-brand text-white rounded-lg text-sm font-bold hover:bg-brand-dark transition-colors shadow-lg shadow-brand/20 uppercase text-center">
+                class="w-full py-3 px-4 bg-brand text-white rounded-lg text-sm font-bold hover:bg-brand-dark transition-colors shadow-lg shadow-brand/20 uppercase text-center order-first">
             ОФОРМИТЬ
         </button>
         {% else %}
-        <button disabled class="py-3 px-4 bg-gray-200 text-gray-400 rounded-lg text-sm font-bold uppercase cursor-not-allowed">
+        <button disabled class="w-full py-3 px-4 bg-gray-200 text-gray-400 rounded-lg text-sm font-bold uppercase cursor-not-allowed order-first">
             ОФОРМИТЬ
         </button>
         {% endif %}
+        <button @click="cartOpen = false" class="w-full py-3 px-4 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors uppercase">
+            ПРОДОЛЖИТЬ ПОКУПКИ
+        </button>
     </div>
 </div>

@@ -70,8 +70,10 @@ class ProductListView(ListView):
             categories = list(Category.objects.filter(is_active=True))
             cache.set('catalog_categories', categories, 60 * 60)
             
+        from apps.cart.cart import Cart
         context['categories'] = categories
         context['current_category'] = self.request.GET.get('category')
+        context['cart'] = Cart(self.request)
         return context
 
 @method_decorator(cache_page(60 * 15), name='dispatch')
@@ -89,6 +91,12 @@ class ProductDetailView(DetailView):
 
     def get_queryset(self):
         return super().get_queryset().filter(is_active=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        from apps.cart.cart import Cart
+        context['cart'] = Cart(self.request)
+        return context
 
 class ProductCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Product

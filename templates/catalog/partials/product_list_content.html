@@ -1,3 +1,4 @@
+{% load cart_tags %}
 <div class="max-w-7xl mx-auto p-4 md:p-6 view-fade">
     <!-- Search and Filter Bar -->
     <div class="flex flex-col md:flex-row gap-4 mb-8">
@@ -40,7 +41,7 @@
     </div>
 
     <!-- Product Grid -->
-    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {% for product in products %}
             <div class="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow group">
                 <div class="relative aspect-square bg-gray-50 p-4 cursor-pointer" 
@@ -55,8 +56,8 @@
                         </div>
                     {% endif %}
                 </div>
-                <div class="p-4 flex flex-col flex-grow">
-                    <h3 class="text-sm font-medium text-gray-800 line-clamp-2 mb-4 min-h-[40px] cursor-pointer hover:text-brand"
+                <div class="p-3 sm:p-4 flex flex-col flex-grow">
+                    <h3 class="text-[13px] sm:text-sm font-medium text-gray-800 line-clamp-2 mb-2 sm:mb-4 min-h-[36px] sm:min-h-[40px] cursor-pointer hover:text-brand"
                         hx-get="{% url 'catalog:product_detail' product.slug %}" 
                         hx-target="#main-content" 
                         hx-push-url="true">
@@ -64,26 +65,20 @@
                     </h3>
                     <div class="mt-auto">
                         <div class="flex justify-between items-end mb-1">
-                            <span class="text-red-600 font-bold text-sm">{{ product.pv }}PV</span>
-                            <span class="text-gray-400 text-[10px]">{% if product.sku %}{{ product.sku }}{% else %}#{{ product.id }}{% endif %}</span>
+                            <span class="text-red-600 font-bold text-[11px] sm:text-sm">{{ product.pv }}PV</span>
+                            <span class="text-gray-400 text-[9px] sm:text-[10px]">{% if product.sku %}{{ product.sku }}{% else %}#{{ product.id }}{% endif %}</span>
                         </div>
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="text-brand font-bold text-lg">{{ product.price }} руб</span>
+                        <div class="flex justify-between items-center mb-3 sm:mb-4">
+                            <span class="text-brand font-bold text-base sm:text-lg">{{ product.price }} руб</span>
                             {% if product.old_price %}
-                                <span class="text-gray-300 line-through text-xs">{{ product.old_price }} руб</span>
+                                <span class="text-gray-300 line-through text-[10px] sm:text-xs">{{ product.old_price }} руб</span>
                             {% endif %}
                         </div>
                         {% if product.stock > 0 %}
-                        <button hx-post="{% url 'cart:cart_add' product.id %}" 
-                                hx-target="#cart-content"
-                                hx-on:htmx:after-request="window.dispatchEvent(new CustomEvent('open-cart'))"
-                                class="w-full bg-brand text-white py-2 rounded-md font-medium hover:bg-brand-dark transition-colors flex items-center justify-center gap-2 text-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                            В КОРЗИНУ
-                        </button>
+                        {% include "catalog/partials/product_card_buttons.html" %}
                         {% else %}
-                        <div class="w-full bg-gray-100 text-gray-400 py-2 rounded-md font-bold text-center text-xs uppercase cursor-not-allowed">
-                            Нет в наличии
+                        <div class="w-full bg-gray-100 text-gray-400 py-1.5 sm:py-2 rounded-md font-bold text-center text-[10px] sm:text-xs uppercase cursor-not-allowed">
+                            Нет
                         </div>
                         {% endif %}
                     </div>
