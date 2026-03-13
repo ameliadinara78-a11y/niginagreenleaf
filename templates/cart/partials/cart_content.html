@@ -54,7 +54,11 @@
         <div class="flex flex-col items-center justify-center py-10 text-gray-400">
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-4 opacity-20"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
             <p>Ваша корзина пока пуста</p>
-            <button @click="cartOpen = false" class="mt-4 text-brand font-medium hover:underline">Вернуться в магазин</button>
+            <button @click="cartOpen = false" 
+                    hx-get="{% url 'catalog:product_list' %}"
+                    hx-target="#main-content"
+                    hx-push-url="true"
+                    class="mt-4 text-brand font-medium hover:underline">Вернуться в магазин</button>
         </div>
     {% endfor %}
 </div>
@@ -79,8 +83,12 @@
             ОФОРМИТЬ
         </button>
         {% endif %}
-        <button @click="cartOpen = false" class="w-full py-3 px-4 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors uppercase">
-            ПРОДОЛЖИТЬ ПОКУПКИ
+        <button @click="cartOpen = false" 
+                hx-get="{% url 'catalog:product_list' %}"
+                hx-target="#main-content"
+                hx-push-url="true"
+                class="w-full py-3 px-4 border border-gray-200 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors uppercase">
+            {% if cart|length > 0 %}ПРОДОЛЖИТЬ ПОКУПКИ{% else %}В МАГАЗИН{% endif %}
         </button>
     </div>
 </div>

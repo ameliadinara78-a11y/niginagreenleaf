@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.http import HttpResponse
 from django.contrib import messages
+from django.template.loader import render_to_string
 from apps.catalog.models import Product
 from .cart import Cart
 import json
@@ -27,23 +28,40 @@ def cart_add(request, product_id):
         
     override = request.POST.get('override', False)
     cart.add(product=product, quantity=quantity, override_quantity=override)
-    messages.success(request, f'Добавлено в корзину: {product.name}')
+    
+    if quantity < 0:
+        messages.success(request, f'Убрано из корзины: {product.name}')
+    else:
+        messages.success(request, f'Добавлено в корзину: {product.name}')
     
     if is_htmx(request):
-        partial_product_id = request.POST.get('partial_product_id')
-        if partial_product_id:
-            try:
-                partial_product = Product.objects.get(id=partial_product_id)
-                context = {'product': partial_product, 'cart': cart, 'is_htmx': True}
-                # Render buttons and also trigger OOB update for cart content
-                response_html = render(request, 'catalog/partials/product_card_buttons.html', context).content.decode('utf-8')
-                cart_html = render(request, 'cart/partials/cart_content_oob.html', context).content.decode('utf-8')
-                return HttpResponse(response_html + cart_html)
-            except Product.DoesNotExist:
-                pass
-
-        context = {'cart': cart, 'is_htmx': True}
-        return render(request, 'cart/partials/cart_content.html', context)
+        context = {'product': product, 'cart': cart, 'is_htmx': True}
+        
+        # Product buttons HTML
+        product_buttons_html = render_to_string('catalog/partials/product_card_buttons.html', context, request=request)
+        
+        # Determine if we should send it as OOB or main
+        target = request.headers.get('HX-Target')
+        
+        if target == 'cart-content':
+            # Request from modal: main = updated cart content, OOB = updated product card
+            context.update({'is_oob': True})
+            product_buttons_oob = render_to_string('catalog/partials/product_card_buttons.html', context, request=request)
+            context.update({'is_oob': False})
+            cart_content_html = render_to_string('cart/partials/cart_content.html', context, request=request)
+            response = HttpResponse(cart_content_html + product_buttons_oob)
+        else:
+            # Request from product list: main = updated product buttons, OOB = updated cart content
+            cart_oob = render_to_string('cart/partials/cart_content_oob.html', context, request=request)
+            response = HttpResponse(product_buttons_html + cart_oob)
+            
+        response['HX-Trigger'] = json.dumps({
+            "cartUpdated": {
+                "totalPrice": float(cart.get_total_price()),
+                "totalPv": float(cart.get_total_pv())
+            }
+        })
+        return response
     
     return cart_detail(request)
 
@@ -55,20 +73,30 @@ def cart_remove(request, product_id):
     messages.success(request, f'Удалено из корзины: {product.name}')
     
     if is_htmx(request):
-        partial_product_id = request.POST.get('partial_product_id')
-        if partial_product_id:
-            try:
-                partial_product = Product.objects.get(id=partial_product_id)
-                context = {'product': partial_product, 'cart': cart, 'is_htmx': True}
-                # Render buttons and also trigger OOB update for cart content
-                response_html = render(request, 'catalog/partials/product_card_buttons.html', context).content.decode('utf-8')
-                cart_html = render(request, 'cart/partials/cart_content_oob.html', context).content.decode('utf-8')
-                return HttpResponse(response_html + cart_html)
-            except Product.DoesNotExist:
-                pass
-
-        context = {'cart': cart, 'is_htmx': True}
-        return render(request, 'cart/partials/cart_content.html', context)
+        context = {'product': product, 'cart': cart, 'is_htmx': True}
+        
+        # Product buttons HTML (will show "В КОРЗИНУ" because product is removed)
+        product_buttons_html = render_to_string('catalog/partials/product_card_buttons.html', context, request=request)
+        
+        target = request.headers.get('HX-Target')
+        
+        if target == 'cart-content':
+            context.update({'is_oob': True})
+            product_buttons_oob = render_to_string('catalog/partials/product_card_buttons.html', context, request=request)
+            context.update({'is_oob': False})
+            cart_content_html = render_to_string('cart/partials/cart_content.html', context, request=request)
+            response = HttpResponse(cart_content_html + product_buttons_oob)
+        else:
+            cart_oob = render_to_string('cart/partials/cart_content_oob.html', context, request=request)
+            response = HttpResponse(product_buttons_html + cart_oob)
+            
+        response['HX-Trigger'] = json.dumps({
+            "cartUpdated": {
+                "totalPrice": float(cart.get_total_price()),
+                "totalPv": float(cart.get_total_pv())
+            }
+        })
+        return response
     
     return cart_detail(request)
 
