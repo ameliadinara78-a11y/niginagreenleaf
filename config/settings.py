@@ -81,7 +81,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if config('DB_TYPE', default='postgresql') == 'sqlite':
+DB_TYPE = config('DB_TYPE', default='postgresql')
+
+if DB_TYPE == 'sqlite':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -97,6 +99,7 @@ else:
             'PASSWORD': config('DB_PASSWORD'),
             'HOST': config('DB_HOST', default='db'),
             'PORT': config('DB_PORT', default=5432, cast=int),
+            'CONN_MAX_AGE': 600,
         }
     }
 
@@ -148,6 +151,10 @@ if config('USE_REDIS', default=False, cast=bool):
         'default': {
             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
             'LOCATION': config('REDIS_URL', default='redis://127.0.0.1:6379/1'),
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'IGNORE_EXCEPTIONS': True,  # Don't crash if Redis is down
+            }
         }
     }
 else:
