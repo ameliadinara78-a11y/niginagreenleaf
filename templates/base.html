@@ -17,6 +17,7 @@
     
     <!-- HTMX -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
     
     <!-- Alpine.js -->
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -103,7 +104,11 @@
     </header>
 
     <!-- Main Content -->
-    <main id="main-content" class="flex-grow view-fade" hx-boost="true" hx-target="#main-content" hx-swap="innerHTML">
+    <main id="main-content" class="flex-grow view-fade relative" hx-boost="true" hx-target="#main-content" hx-swap="innerHTML">
+        <!-- Global HTMX Indicator -->
+        <div class="htmx-indicator absolute inset-0 bg-white/50 z-10 flex items-center justify-center pointer-events-none">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-brand"></div>
+        </div>
         {% block content %}
         {% endblock %}
     </main>

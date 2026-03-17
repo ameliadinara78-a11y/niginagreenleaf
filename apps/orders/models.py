@@ -6,6 +6,7 @@ class Order(models.Model):
         ('pickup', 'Самовывоз'),
         ('cdek', 'СДЭК'),
         ('yandex', 'Яндекс'),
+        ('ozon', 'ОЗОН'),
         ('5post', '5post (Пятерочка)'),
     ]
     

@@ -6,12 +6,10 @@ from .models import Product, Category
 from django.db.models.functions import Lower
 from django.core.cache import cache
 from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
+from django.views.decorators.cache import cache_page, never_cache
 from django.views.decorators.vary import vary_on_headers, vary_on_cookie
 
-@method_decorator(cache_page(60 * 15), name='dispatch')
-@method_decorator(vary_on_cookie, name='dispatch')
-@method_decorator(vary_on_headers('HX-Request'), name='dispatch')
+@method_decorator(never_cache, name='dispatch')
 class ProductListView(ListView):
     model = Product
     template_name = 'catalog/product_list.html'
@@ -76,9 +74,7 @@ class ProductListView(ListView):
         context['cart'] = Cart(self.request)
         return context
 
-@method_decorator(cache_page(60 * 15), name='dispatch')
-@method_decorator(vary_on_cookie, name='dispatch')
-@method_decorator(vary_on_headers('HX-Request'), name='dispatch')
+@method_decorator(never_cache, name='dispatch')
 class ProductDetailView(DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'

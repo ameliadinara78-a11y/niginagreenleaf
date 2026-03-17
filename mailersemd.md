@@ -1,4 +1,4 @@
-smtp.mailersend.net
-587 or 2525
-user: MS_ybOShP@test-86org8edmk0gew13.mlsender.net mssp.fWrlfWN.password: jpzkmgq28myg059v.Gt46xVA
-domain: https://test-86org8edmk0gew13.mlsender.net
+[15.03.2026 15:18] Adi: Хост:  connect.smtp.bz 
+Порт:  2525 (TLS порт: 587 или 9587, SSL порт: 465 или 9465)
+[15.03.2026 15:18] Adi: mirgulezhe@yandex.ru
+[15.03.2026 15:19] Adi: DIkCyzzCE280
