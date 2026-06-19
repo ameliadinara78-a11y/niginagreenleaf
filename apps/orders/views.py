@@ -54,13 +54,13 @@ def order_create(request):
                 context = {'cart': cart, 'form': form, 'is_htmx': is_htmx}
                 return render(request, 'orders/checkout.html', context)
             
-            # Send confirmation email
+            # Send confirmation email (MUST NOT raise - catches even SystemExit from Gunicorn timeout)
             try:
                 from .emails import send_order_confirmation_email, send_admin_order_notification
                 send_order_confirmation_email(order)
                 send_admin_order_notification(order)
-            except Exception as e:
-                logger.exception("Error sending order confirmation/notification emails: %s", e)
+            except BaseException as e:
+                logger.exception("Error sending order notification emails: %s", e)
             
             context = {'order': order, 'is_htmx': getattr(request, 'htmx', False)}
             if context['is_htmx']:

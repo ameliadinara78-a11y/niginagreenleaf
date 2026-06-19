@@ -23,7 +23,7 @@ def send_order_confirmation_email(order):
         msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
         msg.attach_alternative(html_content, "text/html")
         msg.send()
-    except Exception as e:
+    except BaseException as e:
         logger.exception("Error sending order confirmation email for order %s: %s", order.id, e)
 
 def send_admin_order_notification(order):
@@ -46,6 +46,6 @@ def send_admin_order_notification(order):
         msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
         msg.attach_alternative(html_content, "text/html")
         msg.send()
-    except Exception as e:
+    except BaseException as e:
         logger.exception("Error sending admin order notification email for order %s: %s", order.id, e)
 
