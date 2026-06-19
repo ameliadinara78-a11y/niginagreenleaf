@@ -55,9 +55,12 @@ def order_create(request):
                 return render(request, 'orders/checkout.html', context)
             
             # Send confirmation email
-            from .emails import send_order_confirmation_email, send_admin_order_notification
-            send_order_confirmation_email(order)
-            send_admin_order_notification(order)
+            try:
+                from .emails import send_order_confirmation_email, send_admin_order_notification
+                send_order_confirmation_email(order)
+                send_admin_order_notification(order)
+            except Exception as e:
+                logger.exception("Error sending order confirmation/notification emails: %s", e)
             
             context = {'order': order, 'is_htmx': getattr(request, 'htmx', False)}
             if context['is_htmx']:
