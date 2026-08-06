@@ -47,7 +47,7 @@ if __name__ == "__main__":
         port=587,
         user="24greenleaf@inbox.ru",
         password="Xud9HgkB0YyU",
-        from_email="info@24greenleaf.ru",
+        from_email="info@greenleaf01.ru",
         to_email=target
     )
 
@@ -58,6 +58,6 @@ if __name__ == "__main__":
         port=587,
         user="mirgulezhe@yandex.ru",
         password="DIkCyzzCE280",
-        from_email="info@24greenleaf.ru",  # Sendpulse allows sending from verified domains
+        from_email="info@greenleaf01.ru",  # Sendpulse allows sending from verified domains
         to_email=target
     )

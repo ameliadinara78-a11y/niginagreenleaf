@@ -22,13 +22,10 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 # Copy project
 COPY . /app/
 
-# Create a shell script to run migrations and start the server
-RUN echo '#!/bin/sh \n\
-python manage.py migrate --noinput \n\
-python manage.py collectstatic --noinput \n\
-gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3' > /app/entrypoint.sh
-
+# Copy entrypoint script
+COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 
 # Specify the command to run on container start
-CMD ["/app/entrypoint.sh"]
+ENTRYPOINT ["sh", "/app/entrypoint.sh"]
+

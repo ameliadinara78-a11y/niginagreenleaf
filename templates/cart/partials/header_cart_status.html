@@ -1,5 +1,5 @@
-<div id="headerPv" hx-swap-oob="true" class="text-sm font-medium">{{ cart.get_total_pv }} Pv</div>
-<div id="headerPrice" hx-swap-oob="true" class="text-sm font-medium">{{ cart.get_total_price }} Р</div>
-<span id="cart-count" hx-swap-oob="true" class="{% if cart|length == 0 %}hidden{% endif %} absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-brand">
+<span id="headerPv" hx-swap-oob="true" class="hidden">{{ cart.get_total_pv }} Pv</span>
+<span id="headerPrice" hx-swap-oob="true" class="text-gray-900 font-bold">{{ cart.get_total_price }} ₽</span>
+<span id="cart-count" hx-swap-oob="true" class="{% if cart|length == 0 %}hidden{% else %}absolute -top-2 -right-2 bg-brand text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border border-white group-hover:scale-110 transition-transform{% endif %}">
     {{ cart|length }}
 </span>

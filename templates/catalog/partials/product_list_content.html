@@ -1,11 +1,8 @@
 {% load cart_tags %}
 <div class="max-w-7xl mx-auto p-4 md:p-6 view-fade">
-    <!-- Search and Filter Bar -->
+    <!-- Category Filter -->
     <div class="flex flex-col md:flex-row gap-4 mb-8">
         <div class="relative flex-grow max-w-md">
-            <label class="absolute -top-2.5 left-3 bg-white px-1 text-[10px] text-gray-400 z-10">
-                Выберите группу товаров
-            </label>
             <select name="category" 
                     class="w-full border border-gray-200 rounded-md p-3 text-sm focus:outline-none focus:border-brand appearance-none bg-white font-medium text-gray-700"
                     hx-get="{% url 'catalog:product_list' %}"
@@ -17,47 +14,30 @@
                     <option value="{{ cat.slug }}" {% if current_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
                 {% endfor %}
             </select>
-        </div>
-        
-        <div class="flex flex-grow gap-2" hx-target="#main-content" hx-push-url="true">
-            <div class="relative flex-grow">
-                <input 
-                    type="text" 
-                    name="search"
-                    id="searchInput"
-                    placeholder="Найти"
-                    value="{{ request.GET.search|default:'' }}"
-                    class="w-full border border-gray-200 rounded-md p-3 text-sm focus:outline-none focus:border-brand transition-colors"
-                    hx-get="{% url 'catalog:product_list' %}"
-                    hx-trigger="keyup[key=='Enter']"
-                >
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </div>
-            <button class="bg-brand text-white p-3 rounded-md hover:bg-brand-dark transition-colors"
-                    hx-get="{% url 'catalog:product_list' %}"
-                    hx-include="#searchInput">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            </button>
         </div>
     </div>
 
     <!-- Product Grid -->
-    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+    <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {% for product in products %}
-            <div class="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow group">
-                <div class="relative aspect-square bg-gray-50 p-4 cursor-pointer" 
+            <div class="bg-white rounded-lg border border-gray-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] overflow-hidden flex flex-col hover:shadow-lg transition-all group">
+                <div class="relative aspect-[4/3] bg-gray-50/50 p-6 flex items-center justify-center cursor-pointer overflow-hidden" 
                      hx-get="{% url 'catalog:product_detail' product.slug %}" 
                      hx-target="#main-content" 
                      hx-push-url="true">
                     {% if product.image %}
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="max-w-full max-h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500">
                     {% else %}
                         <div class="w-full h-full flex items-center justify-center text-gray-300">
                             <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         </div>
                     {% endif %}
                 </div>
-                <div class="p-3 sm:p-4 flex flex-col flex-grow">
-                    <h3 class="text-[13px] sm:text-sm font-medium text-gray-800 line-clamp-2 mb-2 sm:mb-4 min-h-[36px] sm:min-h-[40px] cursor-pointer hover:text-brand"
+                <div class="p-4 sm:p-5 flex flex-col flex-grow">
+                    <h3 class="text-sm sm:text-base font-semibold text-gray-800 line-clamp-2 mb-3 min-h-[40px] sm:min-h-[48px] cursor-pointer hover:text-brand transition-colors"
                         hx-get="{% url 'catalog:product_detail' product.slug %}" 
                         hx-target="#main-content" 
                         hx-push-url="true">
